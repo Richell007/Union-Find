@@ -1,7 +1,5 @@
 # Union-Find (Conjuntos Disjuntos)
 
-Projeto Final — Estrutura de Dados I (2026.2) · Terceira avaliação · Prof. Daniel Faustino Lacerda de Souza
-
 ## Identificação
 
 | | |
