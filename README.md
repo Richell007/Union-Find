@@ -1,162 +1,150 @@
-# Union-Find# Projeto Final — Estrutura de Dados I (2026.2)
- 
+# Union-Find (Conjuntos Disjuntos)
+
+Projeto Final — Estrutura de Dados I (2026.2) · Terceira avaliação · Prof. Daniel Faustino Lacerda de Souza
+
 ## Identificação
- 
+
 | | |
 |---|---|
-| **Nome** | `RIchell Wedsonn Antas Liandro` |
-| **Matrícula** | `20240009080` |
-| **Algoritmo escolhido** | **Algoritmo 16 — Union-Find (conjuntos disjuntos)**, com união por tamanho e compressão de caminho |
- 
-O programa lê uma sequência de ligações entre elementos e, após cada uma, informa quantos grupos existem. Ao final, responde consultas do tipo "os elementos *a* e *b* estão ligados?".
- 
+| **Nome** | RIchell Wedsonn Antas Liandro |
+| **Matrícula** | 20240009080 |
+| **Algoritmo escolhido** | Union-Find (conjuntos disjuntos), com união por tamanho e compressão de caminho |
+
+O programa cria `N` elementos (numerados de `0` a `N-1`), cada um começando em seu próprio grupo. Em seguida, lê comandos para unir grupos, verificar se dois elementos estão no mesmo grupo, encontrar a raiz de um elemento e mostrar o estado interno da estrutura.
+
 ## Como compilar
- 
+
 ```bash
 gcc -std=c11 -Wall -Wextra -pedantic -O2 -o uf main.c uf.c
 ```
- 
-Alternativa: `make` (usa o `Makefile` do projeto). No Windows (MinGW) o executável gerado é `uf.exe`.
- 
+
+Alternativa: `make` (usa o `Makefile` do projeto). No Windows (MinGW), o executável gerado é `uf.exe`.
+
 ## Como executar
- 
+
 ```bash
-./uf testes/entrada_01_sedgewick.txt        # lendo de um arquivo
-./uf < testes/entrada_01_sedgewick.txt      # ou lendo da entrada padrão
+./uf
 ```
- 
-Para usar uma **entrada própria**, crie um arquivo de texto no formato descrito abaixo e passe o nome dele ao programa (`./uf meu_teste.txt`). Também funciona sem argumentos: rode `./uf`, digite ou cole a entrada e encerre com `Ctrl+D` (Linux/macOS) ou `Ctrl+Z` seguido de Enter (Windows).
- 
-**Modo detalhado (`-v`).** `./uf -v testes/entrada_01_sedgewick.txt` mostra, a cada ligação e a cada consulta, os vetores `pai[]` e `tam[]` da floresta (`tam[]` só vale para raízes; nos demais aparece `-`). Use com `N` pequeno. Exemplo (trecho da execução acima):
- 
-```text
-Ligacao 9: 6 e 1 -> 2 grupos
-      i:  0  1  2  3  4  5  6  7  8  9
-    pai:  6  2  6  4  4  6  6  2  4  4
-    tam:  -  -  -  -  4  -  6  -  -  -
-Ligacao 10: 1 e 0 -> 2 grupos (ja estavam ligados)
-      i:  0  1  2  3  4  5  6  7  8  9
-    pai:  6  6  6  4  4  6  6  2  4  4
-    tam:  -  -  -  -  4  -  6  -  -  -
+
+O programa é interativo: ele pede `N` e depois fica aguardando comandos, um por vez, até receber `s` (ou o fim da entrada).
+
+Também é possível executar com uma entrada pronta, gravada em arquivo de texto:
+
+```bash
+./uf < entrada.txt
 ```
- 
-Na ligação 10, a busca pelo elemento 1 percorreu o caminho 1 → 2 → 6 e fez `pai[1]` apontar direto para a raiz 6 (compressão de caminho).
- 
+
+No Windows: `uf.exe < entrada.txt`.
+
 ## Formato da entrada
- 
+
+A entrada é uma sequência de palavras separadas por espaços ou quebras de linha. A primeira linha tem o valor de `N`; as seguintes têm um comando por linha.
+
 ```text
-N M
-a_1 b_1
+N
+comando
+comando
 ...
-a_M b_M
-Q
-x_1 y_1
-...
-x_Q y_Q
+s
 ```
- 
-- `N`: número de elementos (inteiro ≥ 1). Os elementos são numerados de `0` a `N-1`.
-- `M`: número de ligações (inteiro ≥ 0), seguido de `M` linhas `a b` com `0 ≤ a, b < N`. Cada linha liga o elemento `a` ao elemento `b`.
-- `Q`: número de consultas (inteiro ≥ 0), seguido de `Q` linhas `x y` com `0 ≤ x, y < N`. Cada linha pergunta: "`x` e `y` estão ligados?".
-- Os números podem ser separados por espaços ou quebras de linha. `M = 0` e `Q = 0` são permitidos, mas `Q` sempre deve aparecer.
- 
-**Saída.** Para cada ligação, uma linha com o número de grupos depois dela (se `a` e `b` já estavam no mesmo grupo, a linha termina com `(ja estavam ligados)` e o número de grupos não muda). Para cada consulta, `SIM` ou `NAO`. No final, o número de grupos.
- 
-Se a entrada for inválida (número fora do intervalo, valor que não é inteiro, dados faltando), o programa escreve uma mensagem de erro em `stderr` e termina com código 1.
- 
-## Exemplo
- 
-Arquivo `testes/entrada_01_sedgewick.txt` (10 elementos, 11 ligações, 6 consultas; as ligações são as do exemplo `tinyUF.txt` de Sedgewick e Wayne):
- 
-```text
-10 11
-4 3
-3 8
-6 5
-9 4
-2 1
-8 9
-5 0
-7 2
-6 1
-1 0
-6 7
-6
-0 7
-8 9
-1 6
-5 3
-2 9
-4 4
-```
- 
-Saída esperada (`./uf testes/entrada_01_sedgewick.txt`):
- 
-```text
-Elementos: 10 (numerados de 0 a 9)
-Grupos no inicio: 10
- 
---- Ligacoes (M = 11) ---
-Ligacao 1: 4 e 3 -> 9 grupos
-Ligacao 2: 3 e 8 -> 8 grupos
-Ligacao 3: 6 e 5 -> 7 grupos
-Ligacao 4: 9 e 4 -> 6 grupos
-Ligacao 5: 2 e 1 -> 5 grupos
-Ligacao 6: 8 e 9 -> 5 grupos (ja estavam ligados)
-Ligacao 7: 5 e 0 -> 4 grupos
-Ligacao 8: 7 e 2 -> 3 grupos
-Ligacao 9: 6 e 1 -> 2 grupos
-Ligacao 10: 1 e 0 -> 2 grupos (ja estavam ligados)
-Ligacao 11: 6 e 7 -> 2 grupos (ja estavam ligados)
- 
---- Consultas (Q = 6) ---
-Consulta 1: 0 e 7 estao ligados? SIM
-Consulta 2: 8 e 9 estao ligados? SIM
-Consulta 3: 1 e 6 estao ligados? SIM
-Consulta 4: 5 e 3 estao ligados? NAO
-Consulta 5: 2 e 9 estao ligados? NAO
-Consulta 6: 4 e 4 estao ligados? SIM
- 
-Grupos ao final: 2
-```
- 
-Como ler: depois da ligação 4 (`9 e 4`) restam 6 grupos; a ligação 6 (`8 e 9`) é redundante, pois 8 e 9 já estavam no grupo de 3 e 4, então o número de grupos continua 5. No final sobram dois grupos, `{0, 1, 2, 5, 6, 7}` e `{3, 4, 8, 9}`, e por isso `0 e 7` estão ligados e `5 e 3` não.
- 
-## Outros casos de teste
- 
-Todos ficam em `testes/`, cada `entrada_X.txt` com a saída esperada em `saida_X.txt`. Para rodar todos de uma vez: `make test` (ou `sh testes/rodar_testes.sh`).
- 
-| Arquivo | O que verifica | Resultado |
+
+- `N`: quantidade de elementos (inteiro maior ou igual a 1). Os elementos são numerados de `0` a `N-1`.
+- Cada comando é uma letra, seguida dos argumentos que ele precisa (inteiros entre `0` e `N-1`):
+
+| Comando | O que faz | Função do TAD |
 |---|---|---|
-| `entrada_01_sedgewick.txt` | exemplo principal: união por tamanho, ligações redundantes, compressão de caminho | 2 grupos |
-| `entrada_02_sem_ligacoes.txt` | `M = 0`: só `x e x` está ligado | 5 grupos |
-| `entrada_03_cadeia.txt` | cadeia `0-1-2-...-7` | 1 grupo |
-| `entrada_04_repetidas.txt` | autoligações (`a a`) e ligações repetidas | 3 grupos |
-| `entrada_05_elemento_unico.txt` | `N = 1` | 1 grupo |
-| `entrada_06_pares_e_impares.txt` | dois grupos grandes (pares e ímpares) | 2 grupos |
-| `entrada_07_compressao.txt` | árvore de altura 4; use `-v` para ver as consultas comprimirem o caminho | 2 grupos |
-| `entrada_08_alfa_cortes.txt` | exemplo do vídeo: 6 elementos, ligações em ordem decrescente de grau de semelhança; empate, união por tamanho, ligação redundante e compressão de caminho (use `-v`) | 2 grupos |
-| `entrada_erro_01` a `06` | entradas inválidas (elemento fora do intervalo, dados faltando, valor não inteiro, `N` inválido, `Q` ausente) | mensagem de erro e código 1 |
- 
-## Estrutura do projeto
- 
+| `u a b` | une os grupos dos elementos `a` e `b` | `uf_unir` |
+| `c x y` | informa se `x` e `y` estão no mesmo grupo (`SIM` ou `NAO`) | `uf_conectados` |
+| `f x` | mostra a raiz do grupo de `x` | `uf_encontrar` |
+| `g` | lista todos os grupos atuais, com seus elementos | `uf_imprime_grupos` |
+| `v` | mostra os vetores `pai[]` e `tam[]` (`tam[]` só vale para raízes; nos demais aparece `-`) | `uf_imprime` |
+| `h` | mostra a lista de comandos | — |
+| `s` | encerra o programa e mostra o número final de grupos | — |
+
+**Entradas inválidas.**
+- `N` que não seja inteiro ≥ 1: mensagem de erro em `stderr` e o programa termina com código 1.
+- Elemento fora do intervalo `[0, N-1]` ou valor que não é inteiro: mensagem de erro, a linha é descartada e o programa continua aguardando comandos.
+- Comando desconhecido: mensagem de erro, a linha é descartada e o programa continua.
+
+### Exemplo de entrada
+
+Crie um arquivo `entrada.txt` com o conteúdo abaixo (6 elementos: união de `0-1`, `2-3`, `1-3`, uma união redundante `0-3`, duas consultas, busca da raiz de `3`, listagem dos grupos e dos vetores):
+
 ```text
-.
-├── README.md            este arquivo
-├── Makefile             make | make test | make clean
-├── uf.h                 interface do TAD UnionFind
-├── uf.c                 implementação (união por tamanho + compressão de caminho)
-├── main.c               leitura da entrada, ligações, consultas e saída
-└── testes/              entradas, saídas esperadas e script de testes
+6
+u 0 1
+u 2 3
+u 1 3
+u 0 3
+c 0 2
+c 0 5
+f 3
+g
+v
+s
 ```
- 
+
+### Saída esperada
+
+Comando: `./uf < entrada.txt`
+
+```text
+Digite a quantidade de elementos N (indices de 0 a N-1): 
+Estrutura criada com 6 elementos (0..5) e 6 grupos.
+
+Comandos disponiveis:
+  u a b  -> une os elementos a e b (uf_unir)
+  c x y  -> verifica se x e y estao conectados (uf_conectados)
+  f x    -> encontra a raiz de x (uf_encontrar)
+  g      -> lista os conjuntos atuais
+  v      -> mostra vetores pai[] e tam[]
+  h      -> mostra estes comandos
+  s      -> sair do programa
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: unir(0, 1) -> uniu | grupos restantes: 5
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: unir(2, 3) -> uniu | grupos restantes: 4
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: unir(1, 3) -> uniu | grupos restantes: 3
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: unir(0, 3) -> ja estavam no mesmo grupo | grupos restantes: 3
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: conectados(0, 2) -> SIM
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: conectados(0, 5) -> NAO
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: find(3) -> raiz 0
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: Grupos (3):
+  Conjunto 1 (raiz 0): {0, 1, 2, 3}
+  Conjunto 2 (raiz 4): {4}
+  Conjunto 3 (raiz 5): {5}
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]:       i: 0 1 2 3 4 5
+    pai: 0 0 0 0 4 5
+    tam: 4 - - - 1 1
+
+O que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: 
+Encerrando. Grupos finais: 3
+```
+
+Como ler: as uniões `0-1` e `2-3` criam dois grupos de tamanho 2; `1-3` junta os dois (restam 3 grupos); `0-3` é redundante, pois `0` e `3` já estão no mesmo grupo, então o número de grupos não muda. Por isso `0` e `2` estão conectados, mas `0` e `5` não. No final, a raiz do grupo `{0, 1, 2, 3}` é o elemento `0`, com `tam[0] = 4`.
+
+Digitando os comandos à mão (sem arquivo), o resultado é o mesmo; a diferença é apenas que o que você digita aparece depois de cada pergunta `O que voce quer fazer?`.
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `uf.h` | interface do TAD `UnionFind` |
+| `uf.c` | implementação (vetores `pai[]` e `tam[]`, união por tamanho, compressão de caminho) |
+| `main.c` | programa interativo: leitura dos comandos e saída |
+| `Makefile` | `make` compila; `make clean` remove os arquivos gerados |
+
 ## Vídeo
- 
-`<<< PREENCHER: link do vídeo (YouTube não listado ou Google Drive com acesso por link) >>>`
- 
-## Referências e origem do código
- 
-- Sedgewick e Wayne, *Algorithms*, 4ª ed., seção 1.5 (Union-Find).
-- cp-algorithms, *Disjoint Set Union*: <https://cp-algorithms.com/data_structures/disjoint_set_union.html>.
-- Nenhum código do repositório `exemplosed1` foi reaproveitado. O TAD (`uf.h`, `uf.c`) e o programa (`main.c`) foram feitos para este trabalho, usando apenas a biblioteca padrão de C.
- 
+
+<COLE AQUI O LINK DO VÍDEO (YouTube não listado ou Google Drive com acesso por link)>
+
+## Origem do código
+
+Nenhum código do repositório [exemplosed1](https://github.com/Ensino-UFPB/exemplosed1) foi reaproveitado. O TAD (`uf.h`, `uf.c`) e o programa (`main.c`) foram feitos para este trabalho, usando apenas a biblioteca padrão de C.
