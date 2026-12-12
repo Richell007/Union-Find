@@ -68,7 +68,7 @@ s
 
 ### Exemplo de entrada
 
-Crie um arquivo `entrada.txt` com o conteúdo abaixo (6 elementos: união de `0-1`, `2-3`, `1-3`, uma união redundante `0-3`, duas consultas, busca da raiz de `3`, listagem dos grupos e dos vetores):
+O arquivo `entrada.txt`, que já acompanha o projeto, tem o conteúdo abaixo (6 elementos: união de `0-1`, `2-3`, `1-3`, uma união redundante `0-3`, duas consultas, busca da raiz de `3`, listagem dos grupos e dos vetores):
 
 ```text
 6
