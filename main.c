@@ -7,7 +7,6 @@
 
 #include "uf.h"
 
-
 static void erro(const char *formato, ...)
 {
     va_list args;
@@ -20,15 +19,17 @@ static void erro(const char *formato, ...)
     fputc('\n', stderr);
 }
 
-static void mostra_uso(const char *programa)
+static void mostra_ajuda_comandos(void)
 {
-    fprintf(stderr,
-            "Uso: %s [-v] [arquivo]\n"
-            "  -v       modo detalhado: mostra pai[] e tam[] a cada passo\n"
-            "  arquivo  arquivo de entrada (se omitido, le da entrada padrao)\n",
-            programa);
+    printf("Comandos disponiveis:\n");
+    printf("  u a b  -> une os elementos a e b (uf_unir)\n");
+    printf("  c x y  -> verifica se x e y estao conectados (uf_conectados)\n");
+    printf("  f x    -> encontra a raiz de x (uf_encontrar)\n");
+    printf("  g      -> lista os conjuntos atuais\n");
+    printf("  v      -> mostra vetores pai[] e tam[]\n");
+    printf("  h      -> mostra estes comandos\n");
+    printf("  s      -> sair do programa\n");
 }
-
 
 static int ler_inteiro(FILE *f, int *valor)
 {
@@ -39,7 +40,7 @@ static int ler_inteiro(FILE *f, int *valor)
 
     if (fscanf(f, "%63s", token) != 1)
         return 0;
-    if (strlen(token) == sizeof token - 1) 
+    if (strlen(token) == sizeof token - 1)
         return 0;
 
     if (strncmp(inicio, "\xEF\xBB\xBF", 3) == 0)
@@ -55,169 +56,98 @@ static int ler_inteiro(FILE *f, int *valor)
     return 1;
 }
 
-static int tem_dados_extras(FILE *f)
+static void limpar_resto_linha(FILE *f)
 {
-    char c;
+    int ch;
 
-    return fscanf(f, " %c", &c) == 1;
+    while ((ch = fgetc(f)) != EOF && ch != '\n') {
+    }
 }
 
-
-static int ler_par(FILE *f, int n, const char *tipo, int numero, int *a, int *b)
+static int ler_indice_valido(FILE *f, int n, int *elem)
 {
-    if (!ler_inteiro(f, a) || !ler_inteiro(f, b)) {
-        erro("nao foi possivel ler a %s %d (faltam dados ou ha um valor que "
-             "nao e inteiro).",
-             tipo, numero);
+    if (!ler_inteiro(f, elem)) {
+        erro("valor inteiro invalido.");
+        limpar_resto_linha(f);
         return 0;
     }
-    if (*a < 0 || *a >= n || *b < 0 || *b >= n) {
-        erro("a %s %d usa elemento fora do intervalo [0, %d]: (%d, %d).", tipo,
-             numero, n - 1, *a, *b);
+    if (*elem < 0 || *elem >= n) {
+        erro("indice %d fora do intervalo [0, %d].", *elem, n - 1);
+        limpar_resto_linha(f);
         return 0;
     }
     return 1;
 }
 
-static int executar_ligacoes(UnionFind *uf, FILE *entrada, int n, int m,
-                             int verboso)
+int main(void)
 {
-    printf("\n--- Ligacoes (M = %d) ---\n", m);
-
-    for (int i = 0; i < m; i++) {
-        int a, b, uniu, grupos;
-
-        if (!ler_par(entrada, n, "ligacao", i + 1, &a, &b))
-            return 0;
-
-        uniu = uf_unir(uf, a, b);
-        grupos = uf_num_grupos(uf);
-
-        printf("Ligacao %d: %d e %d -> %d %s%s\n", i + 1, a, b, grupos,
-               grupos == 1 ? "grupo" : "grupos",
-               uniu ? "" : " (ja estavam ligados)");
-        if (verboso)
-            uf_imprime(uf, stdout);
-    }
-    return 1;
-}
-
-
-static int executar_consultas(UnionFind *uf, FILE *entrada, int n, int verboso)
-{
-    int q;
-
-    if (!ler_inteiro(entrada, &q)) {
-        erro("nao foi possivel ler Q (numero de consultas) depois das "
-             "ligacoes.");
-        return 0;
-    }
-    if (q < 0) {
-        erro("Q nao pode ser negativo (foi lido %d).", q);
-        return 0;
-    }
-
-    printf("\n--- Consultas (Q = %d) ---\n", q);
-
-    for (int j = 0; j < q; j++) {
-        int x, y;
-
-        if (!ler_par(entrada, n, "consulta", j + 1, &x, &y))
-            return 0;
-
-        printf("Consulta %d: %d e %d estao ligados? %s\n", j + 1, x, y,
-               uf_conectados(uf, x, y) ? "SIM" : "NAO");
-        if (verboso) /* a busca também comprime caminhos */
-            uf_imprime(uf, stdout);
-    }
-    return 1;
-}
-
-static int processar(FILE *entrada, int verboso)
-{
-    int n, m, ok;
+    int n;
     UnionFind *uf;
+    char cmd[16];
 
-    if (!ler_inteiro(entrada, &n) || !ler_inteiro(entrada, &m)) {
-        erro("a entrada deve comecar com dois inteiros: N (numero de "
-             "elementos) e M (numero de ligacoes).");
-        return EXIT_FAILURE;
-    }
-    if (n < 1) {
-        erro("N deve ser pelo menos 1 (foi lido %d).", n);
-        return EXIT_FAILURE;
-    }
-    if (m < 0) {
-        erro("M nao pode ser negativo (foi lido %d).", m);
+    printf("Digite a quantidade de elementos N (indices de 0 a N-1): ");
+    fflush(stdout);
+
+    if (!ler_inteiro(stdin, &n) || n < 1) {
+        erro("N deve ser um inteiro >= 1.");
         return EXIT_FAILURE;
     }
 
     uf = uf_cria(n);
     if (uf == NULL) {
-        erro("memoria insuficiente para %d elementos.", n);
+        erro("falha ao alocar memoria para %d elementos.", n);
         return EXIT_FAILURE;
     }
 
-    printf("Elementos: %d (numerados de 0 a %d)\n", n, n - 1);
-    printf("Grupos no inicio: %d\n", uf_num_grupos(uf));
-    if (verboso)
-        uf_imprime(uf, stdout);
+    printf("\nEstrutura criada com %d elementos (0..%d) e %d grupos.\n\n", n,
+           n - 1, uf_num_grupos(uf));
+    mostra_ajuda_comandos();
 
-    ok = executar_ligacoes(uf, entrada, n, m, verboso) &&
-         executar_consultas(uf, entrada, n, verboso);
+    while (1) {
+        printf("\nO que voce quer fazer? [u a b | c x y | f x | g | v | h | s]: ");
+        fflush(stdout);
 
-    if (ok) {
-        printf("\nGrupos ao final: %d\n", uf_num_grupos(uf));
-        if (tem_dados_extras(entrada)) {
-            fflush(stdout);
-            fprintf(stderr, "Aviso: ha dados apos a ultima consulta; foram "
-                            "ignorados.\n");
-        }
-    }
+        if (fscanf(stdin, "%15s", cmd) != 1)
+            break;
 
-    uf_libera(uf);
-    return ok ? EXIT_SUCCESS : EXIT_FAILURE;
-}
-
-int main(int argc, char *argv[])
-{
-    int verboso = 0;
-    const char *caminho = NULL;
-    FILE *entrada = stdin;
-    int status;
-
-    for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "-v") == 0) {
-            verboso = 1;
-        } else if (strcmp(argv[i], "-h") == 0 ||
-                   strcmp(argv[i], "--help") == 0) {
-            mostra_uso(argv[0]);
-            return EXIT_SUCCESS;
-        } else if (argv[i][0] == '-' && argv[i][1] != '\0') {
-            fprintf(stderr, "Opcao desconhecida: %s\n", argv[i]);
-            mostra_uso(argv[0]);
-            return EXIT_FAILURE;
-        } else if (caminho == NULL) {
-            caminho = argv[i];
+        if (strcmp(cmd, "s") == 0) {
+            break;
+        } else if (strcmp(cmd, "h") == 0) {
+            mostra_ajuda_comandos();
+        } else if (strcmp(cmd, "u") == 0) {
+            int a, b, uniu;
+            if (!ler_indice_valido(stdin, n, &a) ||
+                !ler_indice_valido(stdin, n, &b))
+                continue;
+            uniu = uf_unir(uf, a, b);
+            printf("unir(%d, %d) -> %s | grupos restantes: %d\n", a, b,
+                   uniu ? "uniu" : "ja estavam no mesmo grupo",
+                   uf_num_grupos(uf));
+        } else if (strcmp(cmd, "c") == 0) {
+            int x, y;
+            if (!ler_indice_valido(stdin, n, &x) ||
+                !ler_indice_valido(stdin, n, &y))
+                continue;
+            printf("conectados(%d, %d) -> %s\n", x, y,
+                   uf_conectados(uf, x, y) ? "SIM" : "NAO");
+        } else if (strcmp(cmd, "f") == 0) {
+            int x, raiz;
+            if (!ler_indice_valido(stdin, n, &x))
+                continue;
+            raiz = uf_encontrar(uf, x);
+            printf("find(%d) -> raiz %d\n", x, raiz);
+        } else if (strcmp(cmd, "g") == 0) {
+            uf_imprime_grupos(uf, stdout);
+        } else if (strcmp(cmd, "v") == 0) {
+            uf_imprime(uf, stdout);
         } else {
-            fprintf(stderr, "Argumentos demais.\n");
-            mostra_uso(argv[0]);
-            return EXIT_FAILURE;
+            erro("comando desconhecido '%s'. Digite 'h' para ver os comandos.",
+                 cmd);
+            limpar_resto_linha(stdin);
         }
     }
 
-    if (caminho != NULL) {
-        entrada = fopen(caminho, "r");
-        if (entrada == NULL) {
-            fprintf(stderr, "Erro: nao foi possivel abrir '%s': %s\n", caminho,
-                    strerror(errno));
-            return EXIT_FAILURE;
-        }
-    }
-
-    status = processar(entrada, verboso);
-
-    if (entrada != stdin)
-        fclose(entrada);
-    return status;
+    printf("\nEncerrando. Grupos finais: %d\n", uf_num_grupos(uf));
+    uf_libera(uf);
+    return EXIT_SUCCESS;
 }
