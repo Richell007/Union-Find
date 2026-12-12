@@ -112,7 +112,42 @@ int uf_num_grupos(const UnionFind *uf)
 {
     return uf == NULL ? 0 : uf->grupos;
 }
+void uf_imprime_grupos(UnionFind *uf, FILE *saida)
+{
+    int *visitado;
+    int grupo_idx = 0;
 
+    if (uf == NULL || saida == NULL)
+        return;
+
+    visitado = calloc((size_t)uf->n, sizeof *visitado);
+    if (visitado == NULL)
+        return;
+
+    fprintf(saida, "Grupos (%d):\n", uf->grupos);
+
+    for (int i = 0; i < uf->n; i++) {
+        int raiz_i = uf_encontrar(uf, i);
+        if (raiz_i < 0 || visitado[i])
+            continue;
+
+        fprintf(saida, "  Conjunto %d (raiz %d): {", grupo_idx + 1, raiz_i);
+        int primeiro = 1;
+
+        for (int j = i; j < uf->n; j++) {
+            if (uf_encontrar(uf, j) == raiz_i) {
+                visitado[j] = 1;
+                fprintf(saida, "%s%d", primeiro ? "" : ", ", j);
+                primeiro = 0;
+            }
+        }
+
+        fprintf(saida, "}\n");
+        grupo_idx++;
+    }
+
+    free(visitado);
+}
 void uf_imprime(const UnionFind *uf, FILE *saida)
 {
     int larg = 1; 
