@@ -141,7 +141,7 @@ Digitando os comandos à mão (sem arquivo), o resultado é o mesmo; a diferenç
 
 ## Vídeo
 
-<Link do Video: https://youtu.be/NyztJR6Eh_U>
+<Video: https://youtu.be/NyztJR6Eh_U>
 
 ## Origem do código
 
